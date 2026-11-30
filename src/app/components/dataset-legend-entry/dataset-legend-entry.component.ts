@@ -98,34 +98,43 @@ export class DatasetLegendEntryComponent {
   }
 
   get subheader() {
-    const addtional = this.dataset().description.additional;
-    if (addtional) {
-      const gewaessername = addtional?.['gew_name'];
-      const wb_cd = addtional?.['wb_cd'];
-      const mst_nr = addtional?.['mst_nr'];
-      return `${gewaessername} - ${wb_cd} - ${mst_nr}`;
-    } else {
-      return this.dataset().description.platformLabel;
+    const additional = this.dataset().description.additional;
+    if (additional) {
+      const parts =
+        additional['datasource'] === 'gw-chm'
+          ? [additional['mst_name'], additional['messstelle']]
+          : [additional['gew_name'], additional['wb_cd'], additional['mst_nr']];
+      const label = parts.filter(Boolean).join(' - ');
+      if (label) {
+        return label;
+      }
     }
+    return this.dataset().description.platformLabel;
   }
 
   get additionalInfoLabel() {
     const additional = this.dataset().description.additional;
     if (additional) {
-      let label = `Matrix: ${additional?.['matrix']}`;
-      if (additional?.['methode']) {
-        label += ` - Methode: ${additional?.['methode']}`;
+      if (additional['datasource'] === 'gw-chm') {
+        const body = additional['wk_gw'];
+        return `Grundwasserkörper: ${Array.isArray(body) ? body.join(', ') : (body ?? '')}`;
+      } else {
+        // 'ow-chm' datasets
+        let label = `Matrix: ${additional?.['matrix']}`;
+        if (additional?.['methode']) {
+          label += ` - Methode: ${additional?.['methode']}`;
+        }
+        if (additional?.['tiefenstufe']) {
+          label += ` | Tiefenstufe: ${additional?.['tiefenstufe']}`;
+        }
+        if (additional?.['art']) {
+          label += ` | Art: ${additional?.['art']}`;
+        }
+        if (additional?.['organ_name']) {
+          label += ` | Organ: ${additional?.['organ_name']}`;
+        }
+        return label;
       }
-      if (additional?.['tiefenstufe']) {
-        label += ` | Tiefenstufe: ${additional?.['tiefenstufe']}`;
-      }
-      if (additional?.['art']) {
-        label += ` | Art: ${additional?.['art']}`;
-      }
-      if (additional?.['organ_name']) {
-        label += ` | Organ: ${additional?.['organ_name']}`;
-      }
-      return label;
     }
     return undefined;
   }

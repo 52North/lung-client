@@ -36,7 +36,20 @@
               *matCellDef="let element"
               [class.compact-col]="item.compact"
             >
-              {{ renderValue(element, item) }}
+              @let value = cellValue(element, item.key);
+              @if (item.type === 'link') {
+                <a
+                  [href]="value"
+                  [title]="value"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <mat-icon>link</mat-icon>
+                  <span>{{ item.title }}</span>
+                </a>
+              } @else {
+                {{ value }}
+              }
             </td>
           </ng-container>
         }

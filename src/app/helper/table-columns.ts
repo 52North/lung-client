@@ -21,11 +21,10 @@ export interface ColumnDef {
   compact?: boolean;
   /** only part of the export, not shown in the table */
   tableHidden?: boolean;
-  /** value is a URL: shown as a link in the table, kept as plain text in the export */
-  link?: boolean;
+  /** 'link': value is a URL, shown as a link in the table, kept as plain text in the export */
+  type?: 'link';
   value: (ds: SeriesGraphDataset, d: GraphDataEntry, date: Date) => CellValue;
   sortValue?: (row: TableRow) => CellValue;
-  formatter?: (val: CellValue) => string;
 }
 
 /** marker for cells whose column does not apply to the row's type */
@@ -184,7 +183,7 @@ const GROUNDWATER_STATION_COLUMNS: ColumnDef[] = [
     title: 'Steckbrief',
     sort: true,
     compact: true,
-    link: true,
+    type: 'link',
     value: (ds) => additional(ds)?.['steckbrief'] || '',
   },
   {
@@ -192,7 +191,7 @@ const GROUNDWATER_STATION_COLUMNS: ColumnDef[] = [
     title: 'Schichtenverzeichnis',
     sort: true,
     compact: true,
-    link: true,
+    type: 'link',
     value: (ds) => additional(ds)?.['svz'] || '',
   },
 ];

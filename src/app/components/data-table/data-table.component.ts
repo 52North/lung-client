@@ -13,6 +13,7 @@ import {
   ViewChild,
   WritableSignal,
 } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -20,11 +21,9 @@ import { HelgolandCoreModule, Timespan } from '@helgoland/core';
 import { SeriesGraphDataset } from '@helgoland/d3';
 import { debounceTime, from, Subscription } from 'rxjs';
 import {
-  CellValue,
   cellValue,
   ColumnDef,
   columnsForRows,
-  NOT_APPLICABLE,
   TableRow,
 } from '../../helper/table-columns';
 import { createDataTable } from '../../helper/table-creation';
@@ -42,6 +41,7 @@ interface DatasetEventSubscriptions {
     HelgolandCoreModule,
     MatSortModule,
     MatPaginatorModule,
+    MatIconModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -59,6 +59,8 @@ export class DataTableComponent implements DoCheck, AfterViewChecked {
   @ViewChild(MatPaginator, { static: true }) paginator!: MatPaginator;
 
   protected readonly columns = signal<ColumnDef[]>([]);
+
+  protected readonly cellValue = cellValue;
 
   protected readonly displayedColumns = computed(() =>
     this.columns().map((c) => c.key),
@@ -103,14 +105,6 @@ export class DataTableComponent implements DoCheck, AfterViewChecked {
         }
       });
     }
-  }
-
-  protected renderValue(row: TableRow, colConf: ColumnDef): CellValue {
-    const val = cellValue(row, colConf.key);
-    if (colConf.formatter && val !== NOT_APPLICABLE) {
-      return colConf.formatter(val);
-    }
-    return val;
   }
 
   private calcData() {

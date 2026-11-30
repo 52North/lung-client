@@ -31,3 +31,14 @@ table {
 .mat-mdc-cell.compact-col {
   white-space: nowrap;
 }
+
+.mat-mdc-cell a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mat-mdc-cell a mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
