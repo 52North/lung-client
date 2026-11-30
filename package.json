@@ -1,6 +1,6 @@
 {
   "name": "lung-client",
-  "version": "21.0.0",
+  "version": "21.1.0",
   "description": "Lung client",
   "license": "Apache-2.0",
   "keywords": [
@@ -80,16 +80,16 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@angular-eslint/builder": "21.4.0",
+    "@angular-eslint/builder": "^22.8.0",
     "@angular-eslint/eslint-plugin": "21.4.0",
     "@angular-eslint/eslint-plugin-template": "21.4.0",
-    "@angular-eslint/schematics": "21.4.0",
+    "@angular-eslint/schematics": "^22.8.0",
     "@angular-eslint/template-parser": "21.4.0",
     "@angular/build": "^21.2.24",
-    "@angular/cli": "^21.2.24",
+    "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^21.2.25",
     "@axe-core/playwright": "^4.11.0",
-    "@cyclonedx/cyclonedx-npm": "^6.0.1",
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@types/d3": "^7.4.0",
     "@types/d3-delaunay": "^6.0.1",
     "@types/geojson": "^7946.0.10",
