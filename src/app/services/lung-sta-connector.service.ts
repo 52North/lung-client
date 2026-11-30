@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   DatasetFilter,
   DatastreamExpandParams,
@@ -8,17 +8,31 @@ import {
   HelgolandData,
   HelgolandDataFilter,
   HelgolandDataset,
+  HelgolandParameterFilter,
   HelgolandTimeseries,
   HelgolandTimeseriesData,
   InternalDatasetId,
+  LocationExpandParams,
+  LocationSelectParams,
   Observation,
+  ObservedPropertyExpandParams,
+  ObservedPropertySelectParams,
   ReferenceValue,
   StaApiV1Connector,
+  StaExpandParams,
   StaFilter,
+  StaSelectParams,
+  ThingExpandParams,
+  ThingSelectParams,
   Timespan,
   TimeValueTuple,
 } from '@helgoland/core';
 import { forkJoin, map, mergeMap, Observable, of, throwError } from 'rxjs';
+import {
+  andFilter,
+  SubDataSourceEntity,
+  SubDataSourceService,
+} from './sub-data-source.service';
 
 interface StaRefValue {
   label: string;
@@ -32,6 +46,77 @@ interface StaRefValue {
 @Injectable()
 export class LungStaApiConnector extends StaApiV1Connector {
   override name = 'LungStaApiConnector';
+    // LUNG FROST serves to "distinct" datasources inside a single STA Instance.
+    // To handle this we add "default filters" to each requests here.
+    // Exceptions:
+    // - queries by id (getDataset, getPlatform, ...) need no filter
+    // - sensors (there is only a single dummy sensor for everything)
+
+  private subDataSource = inject(SubDataSourceService);
+
+  protected override createOfferingsFilter(
+    params: HelgolandParameterFilter,
+  ): StaFilter<ThingSelectParams, ThingExpandParams> {
+    return this.withDataSource(super.createOfferingsFilter(params), 'Things');
+  }
+
+  protected override createPhenomenaFilter(
+    params: HelgolandParameterFilter,
+  ): StaFilter<ObservedPropertySelectParams, ObservedPropertyExpandParams> {
+    return this.withDataSource(
+      super.createPhenomenaFilter(params),
+      'ObservedProperties',
+    );
+  }
+
+  protected override createCategoriesFilter(
+    params: HelgolandParameterFilter,
+  ): StaFilter<ObservedPropertySelectParams, ObservedPropertyExpandParams> {
+    return this.withDataSource(
+      super.createCategoriesFilter(params),
+      'ObservedProperties',
+    );
+  }
+
+  protected override createFeaturesFilter(
+    params: HelgolandParameterFilter,
+  ): StaFilter<LocationSelectParams, LocationExpandParams> {
+    return this.withDataSource(
+      super.createFeaturesFilter(params),
+      'Locations',
+    );
+  }
+
+  protected override createStationFilter(
+    filter: HelgolandParameterFilter,
+  ): StaFilter<LocationSelectParams, LocationExpandParams> {
+    return this.withDataSource(
+      super.createStationFilter(filter),
+      'Locations',
+    );
+  }
+
+  protected override createDatastreamFilter(
+    params: DatasetFilter,
+  ): StaFilter<DatastreamSelectParams, DatastreamExpandParams> {
+    return this.withDataSource(
+      super.createDatastreamFilter(params),
+      'Datastreams',
+    );
+  }
+
+  private withDataSource<S extends StaSelectParams, E extends StaExpandParams>(
+    filter: StaFilter<S, E>,
+    entity: SubDataSourceEntity,
+  ): StaFilter<S, E> {
+    return {
+      ...filter,
+      $filter: andFilter(
+        filter.$filter,
+        this.subDataSource.filterFor(entity),
+      ),
+    };
+  }
 
   override getDataset(
     internalId: InternalDatasetId,

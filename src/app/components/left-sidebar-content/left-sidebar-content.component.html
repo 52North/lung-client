@@ -7,20 +7,26 @@
 
     <div class="sidebar-main">
       <div class="menu-group">
-        <button mat-button class="menu-item" (click)="openDatasource()">
+        <h2 id="data-source-title" class="data-source-title">
           <mat-icon class="menu-icon">storage</mat-icon>
-          {{ "change-data-source.button-label" | translate }}
-        </button>
-        @if (selectedDataSource.selectedService()) {
-          <div class="selected-service-label">
-            <span dataLanguage>{{
-              selectedDataSource.selectedService()!.label
-            }}</span>
-          </div>
-          <span class="selected-service-url">{{
-            selectedDataSource.selectedService()!.apiUrl
-          }}</span>
-        }
+          {{ "sub-data-source.title" | translate }}
+        </h2>
+        <mat-selection-list
+          class="data-source-list"
+          [multiple]="false"
+          aria-labelledby="data-source-title"
+          (selectionChange)="onSubDataSourceChange($event)"
+        >
+          @for (ds of subDataSource.subDataSources; track ds.id) {
+            <mat-list-option
+              class="data-source-option"
+              [value]="ds.id"
+              [selected]="ds.id === subDataSource.activeId()"
+            >
+              {{ ds.labelKey | translate }}
+            </mat-list-option>
+          }
+        </mat-selection-list>
       </div>
       <hr class="divider" />
       <div class="menu-group">

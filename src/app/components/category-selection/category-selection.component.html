@@ -1,80 +1,25 @@
 <div class="wrapper">
   <div class="selection">
-    <div class="section">
-      <h2 class="section-header">
-        {{ "category-selection.category1" | translate }}
-      </h2>
-      <div class="entry-list">
-        @for (cat of this.srvc.categoryOneResource.value(); track cat) {
-          <button
-            mat-button
-            (click)="this.srvc.selectCatOne(cat)"
-            class="entry"
-            [class.active]="cat === this.srvc.selectedCategoryOne()"
-            [attr.aria-pressed]="cat === this.srvc.selectedCategoryOne()"
-          >
-            <span dataLanguage>{{ cat }}</span>
-          </button>
-        }
+    @for (level of srvc.levels(); track level.config.property) {
+      <div class="section">
+        <h2 class="section-header">
+          {{ level.config.labelKey | translate }}
+        </h2>
+        <div class="entry-list">
+          @for (cat of level.values; track cat) {
+            <button
+              mat-button
+              (click)="srvc.selectCategory(level.index, cat)"
+              class="entry"
+              [class.active]="cat === level.selected"
+              [attr.aria-pressed]="cat === level.selected"
+            >
+              <span dataLanguage>{{ cat }}</span>
+            </button>
+          }
+        </div>
       </div>
-    </div>
-
-    <div class="section">
-      <h2 class="section-header">
-        {{ "category-selection.category2" | translate }}
-      </h2>
-      <div class="entry-list">
-        @for (cat of this.srvc.categoryTwoResource.value(); track cat) {
-          <button
-            mat-button
-            (click)="this.srvc.selectCatTwo(cat)"
-            class="entry"
-            [class.active]="cat === this.srvc.selectedCategoryTwo()"
-            [attr.aria-pressed]="cat === this.srvc.selectedCategoryTwo()"
-          >
-            <span dataLanguage>{{ cat }}</span>
-          </button>
-        }
-      </div>
-    </div>
-
-    <div class="section">
-      <h2 class="section-header">
-        {{ "category-selection.category3" | translate }}
-      </h2>
-      <div class="entry-list">
-        @for (cat of this.srvc.categoryThreeResource.value(); track cat) {
-          <button
-            mat-button
-            (click)="this.srvc.selectCatThree(cat)"
-            class="entry"
-            [class.active]="cat === this.srvc.selectedCategoryThree()"
-            [attr.aria-pressed]="cat === this.srvc.selectedCategoryThree()"
-          >
-            <span dataLanguage>{{ cat }}</span>
-          </button>
-        }
-      </div>
-    </div>
-
-    <div class="section">
-      <h2 class="section-header">
-        {{ "category-selection.category4" | translate }}
-      </h2>
-      <div class="entry-list">
-        @for (cat of this.srvc.categoryFourResource.value(); track cat) {
-          <button
-            mat-button
-            (click)="this.srvc.selectCatFour(cat)"
-            class="entry"
-            [class.active]="cat === this.srvc.selectedCategoryFour()"
-            [attr.aria-pressed]="cat === this.srvc.selectedCategoryFour()"
-          >
-            <span dataLanguage>{{ cat }}</span>
-          </button>
-        }
-      </div>
-    </div>
+    }
   </div>
 
   <div class="stations">

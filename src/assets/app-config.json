@@ -10,6 +10,25 @@
             "connector": "LungStaApiConnector"
         }
     ],
+    "subDataSources": [
+        {
+            "id": "ow-chm",
+            "labelKey": "sub-data-source.ow-chm",
+            "categories": [
+                { "property": "gew_art", "labelKey": "category-selection.category1" },
+                { "property": "kat1", "labelKey": "category-selection.category2" },
+                { "property": "kat2", "labelKey": "category-selection.category3" },
+                { "property": "matrix", "labelKey": "category-selection.category4" }
+            ]
+        },
+        {
+            "id": "gw-chm",
+            "labelKey": "sub-data-source.gw-chm",
+            "categories": [
+                { "property": "wk_gw", "labelKey": "category-selection.gw-body" }
+            ]
+        }
+    ],
     "languages": [
         {
             "label": "Deutsch",

@@ -67,21 +67,42 @@
       justify-content: left;
     }
 
-    .selected-service-label {
+    .data-source-title {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 6px;
+      gap: 8px;
+      margin: 0 0 8px;
+      padding: 0 20px;
       font-size: 13px;
+      font-weight: 600;
+      color: #1a3c5e;
     }
 
-    .selected-service-url {
-      display: block;
-      font-size: 11px;
-      color: #666;
-      text-align: center;
-      word-break: break-all;
+    .data-source-list {
+      padding: 0;
+      --mat-list-list-item-label-text-size: 14px;
+      --mat-list-list-item-label-text-line-height: 20px;
+    }
+
+    .data-source-option {
+      border-left: 4px solid transparent;
+      border-radius: 4px;
+      height: auto;
+      min-height: 48px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+
+      ::ng-deep .mdc-list-item__primary-text {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+
+      &[aria-selected='true'] {
+        border-left-color: #1a3c5e;
+        background: #e8eef4;
+        font-weight: 700;
+      }
     }
   }
 

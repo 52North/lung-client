@@ -34,6 +34,10 @@ import { LabelMapperComponent } from '@helgoland/depiction';
 import { FilteredParameter } from '@helgoland/selector';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataLanguageDirective } from '../../../helper/data-language.directive';
+import {
+  andFilter,
+  SubDataSourceService,
+} from '../../../services/sub-data-source.service';
 import { ConfigurationService } from '../../../services/configuration.service';
 import { ErrorHandlerService } from '../../../services/error-handler.service';
 
@@ -61,6 +65,7 @@ export class ParameterListSelectorComponent implements OnInit {
   readonly list = viewChild(MatSelectionList);
   private staSrvc = inject(StaInterfaceService);
   private configSrvc = inject(ConfigurationService);
+  private subDataSource = inject(SubDataSourceService);
   private errorHandler = inject(ErrorHandlerService);
   private translate = inject(TranslateService);
   // private idHandler = inject(InternalIdHandler);
@@ -108,9 +113,12 @@ export class ParameterListSelectorComponent implements OnInit {
 
   protected loadItems() {
     this.loading.set(true);
-    const filter = this.showOnlyActive()
-      ? 'Datastreams/Thing/properties/active eq true'
-      : undefined;
+    const filter = andFilter(
+      this.subDataSource.filterFor('ObservedProperties'),
+      this.showOnlyActive()
+        ? 'Datastreams/Thing/properties/active eq true'
+        : undefined,
+    );
     this.staSrvc
       .getObservedProperties(this.staUrl, {
         $select: 'id,name,description,properties',

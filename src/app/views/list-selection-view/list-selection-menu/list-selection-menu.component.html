@@ -12,43 +12,19 @@
     </div>
   }
 
-  @if (!srvc.selectedCategoryOne()) {
+  @if (!srvc.selectedCategories().length) {
     <div class="hint">
       {{ "category-selection.select-hint" | translate }}
     </div>
   }
 
-  @if (srvc.selectedCategoryOne()) {
-    <div class="category-entry">
-      <span class="label"
-        >{{ "category-selection.category1" | translate }}:</span
-      >
-      <span class="value" dataLanguage>{{ srvc.selectedCategoryOne() }}</span>
-    </div>
-  }
-  @if (srvc.selectedCategoryTwo()) {
-    <div class="category-entry">
-      <span class="label"
-        >{{ "category-selection.category2" | translate }}:</span
-      >
-      <span class="value" dataLanguage>{{ srvc.selectedCategoryTwo() }}</span>
-    </div>
-  }
-  @if (srvc.selectedCategoryThree()) {
-    <div class="category-entry">
-      <span class="label"
-        >{{ "category-selection.category3" | translate }}:</span
-      >
-      <span class="value" dataLanguage>{{ srvc.selectedCategoryThree() }}</span>
-    </div>
-  }
-  @if (srvc.selectedCategoryFour()) {
-    <div class="category-entry">
-      <span class="label"
-        >{{ "category-selection.category4" | translate }}:</span
-      >
-      <span class="value" dataLanguage>{{ srvc.selectedCategoryFour() }}</span>
-    </div>
+  @for (level of srvc.levels(); track level.config.property) {
+    @if (level.selected) {
+      <div class="category-entry">
+        <span class="label">{{ level.config.labelKey | translate }}:</span>
+        <span class="value" dataLanguage>{{ level.selected }}</span>
+      </div>
+    }
   }
 
   <div class="toggle-active">

@@ -22,7 +22,6 @@ import { ErrorHandlerService } from '../../services/error-handler.service';
 import { DatasetsService } from '../../services/graph-datasets.service';
 import { CategorySelectionActiveToggleComponent } from '../category-selection/active-toggle/active-toggle.component';
 import { CategorySelectionComponent } from '../category-selection/category-selection.component';
-import { ChangeDataSourceComponent } from '../change-data-source/change-data-source.component';
 import { ConfigurationService } from './../../services/configuration.service';
 import {
   ListConfig,
@@ -41,7 +40,6 @@ import { ParameterListEntry, ParameterType } from './model';
     MatDialogModule,
     MatExpansionModule,
     TranslateModule,
-    ChangeDataSourceComponent,
     CategorySelectionActiveToggleComponent,
   ],
 })

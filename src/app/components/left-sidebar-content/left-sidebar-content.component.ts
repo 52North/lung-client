@@ -4,6 +4,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
+import {
+  MatListModule,
+  MatSelectionListChange,
+} from '@angular/material/list';
 import { StaInterfaceService } from '@helgoland/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, firstValueFrom, forkJoin, map, of, switchMap } from 'rxjs';
@@ -15,11 +19,19 @@ import {
   MetadataElement,
   MetaverService,
 } from 'src/app/services/metaver.service';
+import { SubDataSourceService } from '../../services/sub-data-source.service';
 import { AppRouterService } from '../../services/app-router.service';
+import { DatasetsService } from '../../services/graph-datasets.service';
 import { SelectedDataSourceService } from '../../services/selected-data-source.service';
 import { ListSelectionMenuComponent } from '../../views/list-selection-view/list-selection-menu/list-selection-menu.component';
+import { MapSelectionStateService } from '../../views/map-selection-view/map-selection-state.service';
 import { MapSelectionMenuComponent } from '../../views/map-selection-view/map-selection-menu/map-selection-menu.component';
-import { ChangeDataSourceModalComponent } from '../change-data-source/change-data-source-modal/change-data-source-modal.component';
+import { CategorySelectionService } from '../category-selection/category-selection.service';
+import {
+  CONFIRM_CLEAR_STORAGE_MESSAGE_ID,
+  ConfirmDeletionTexts,
+  ModalConfirmClearStorageComponent,
+} from '../clear-storage-button/modal-confirm-clear-storage/modal-confirm-clear-storage.component';
 import { DataLanguageDirective } from '../../helper/data-language.directive';
 
 @Component({
@@ -37,11 +49,16 @@ import { DataLanguageDirective } from '../../helper/data-language.directive';
     ListSelectionMenuComponent,
     MatExpansionModule,
     MatDividerModule,
+    MatListModule,
   ],
 })
 export class LeftSidebarContentComponent {
   protected appRouter = inject(AppRouterService);
-  protected selectedDataSource = inject(SelectedDataSourceService);
+  protected subDataSource = inject(SubDataSourceService);
+  private selectedDataSource = inject(SelectedDataSourceService);
+  private datasetsSrvc = inject(DatasetsService);
+  private categorySelection = inject(CategorySelectionService);
+  private mapSelectionState = inject(MapSelectionStateService);
   private staSrvc = inject(StaInterfaceService);
   private metaverSrvc = inject(MetaverService);
   private dialog = inject(MatDialog);
@@ -72,13 +89,57 @@ export class LeftSidebarContentComponent {
     this.appRouter.toListSelection();
   }
 
-  openDatasource() {
-    this.dialog.open(ChangeDataSourceModalComponent);
+  /**
+   * Loaded series stem from the previous datasource, so switching removes them -
+   * after asking, as they cannot be brought back.
+   */
+  protected onSubDataSourceChange(event: MatSelectionListChange) {
+    const id = event.options[0]?.value as string | undefined;
+    if (!id || id === this.subDataSource.activeId()) {
+      return;
+    }
+    if (!this.datasetsSrvc.hasDatasets()) {
+      this.switchSubDataSource(id);
+      return;
+    }
+    const texts: ConfirmDeletionTexts = {
+      title: 'sub-data-source.confirm-switch.title',
+      message: 'sub-data-source.confirm-switch.message',
+      confirm: 'sub-data-source.confirm-switch.confirm',
+    };
+    this.dialog
+      .open(ModalConfirmClearStorageComponent, {
+        width: '400px',
+        data: texts,
+        ariaDescribedBy: CONFIRM_CLEAR_STORAGE_MESSAGE_ID,
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.datasetsSrvc.deleteAllDatasets();
+          this.switchSubDataSource(id);
+        } else {
+          // The list already shows the new entry as selected; put it back.
+          const previous = event.source.options.find(
+            (option) => option.value === this.subDataSource.activeId(),
+          );
+          if (previous) {
+            previous.selected = true;
+          }
+        }
+      });
+  }
+
+  private switchSubDataSource(id: string) {
+    this.categorySelection.reset();
+    this.mapSelectionState.resetSelection();
+    this.subDataSource.select(id);
   }
 
   meta_uuids = resource({
     params: computed(() => ({
       url: this.staUrl(),
+      subDataSource: this.subDataSource.activeId(),
       visible: this.showDownloadOverlay(),
     })),
     loader: ({ params }) => {
@@ -95,6 +156,7 @@ export class LeftSidebarContentComponent {
     return this.staSrvc
       .getThings(url, {
         $select: `distinct:properties/meta_uuid`,
+        $filter: this.subDataSource.filterFor('Things'),
       })
       .pipe(
         map((res) =>

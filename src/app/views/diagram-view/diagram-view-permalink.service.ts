@@ -5,12 +5,18 @@ import {
   DefinedTimespanService,
   Timespan,
 } from '@helgoland/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { filter, mergeMap, take } from 'rxjs/operators';
 
+import { ErrorHandlerService } from '../../services/error-handler.service';
 import { NotifierService } from '../../services/notifier.service';
 import { DATASET_STATE_SERVICE_INJECTION } from '../../services/service-interfaces';
 import { StorageService } from '../../services/storage-service.service';
+import {
+  LEGACY_SUB_DATA_SOURCE,
+  SubDataSourceService,
+} from '../../services/sub-data-source.service';
 import { DatasetsService } from './../../services/graph-datasets.service';
 
 const PARAM_IDS = 'ids';
@@ -18,6 +24,7 @@ const ID_SEPERATOR = '!!';
 const PARAM_TIME = 'time';
 const TIME_SEPERATOR = '|';
 const PARAM_DEFINED_TIME = 'defined_time';
+const PARAM_DATA_SOURCE = 'ds';
 
 @Injectable({
   providedIn: 'root',
@@ -28,6 +35,9 @@ export class DiagramViewInitStateService {
   private router = inject(Router);
   private definedTimeintervalSrvc = inject(DefinedTimespanService);
   private storageSrvc = inject(StorageService);
+  private subDataSource = inject(SubDataSourceService);
+  private errorHandler = inject(ErrorHandlerService);
+  private translate = inject(TranslateService);
   protected notifier = inject(NotifierService);
   private datasetStateServices =
     inject(DATASET_STATE_SERVICE_INJECTION, { optional: true }) ?? [];
@@ -55,6 +65,16 @@ export class DiagramViewInitStateService {
 
     if (params[PARAM_IDS]) {
       this.graphDatasetsSrvc.deleteAllDatasets(true);
+      // Before the series: they belong to the sub data source of the link.
+      const subDataSource =
+        (params[PARAM_DATA_SOURCE] as string | undefined) ??
+        LEGACY_SUB_DATA_SOURCE;
+      if (!this.subDataSource.select(subDataSource)) {
+        this.errorHandler.error(
+          this.translate.instant('permalink.unknown-sub-data-source'),
+        );
+      }
+      this.removeQueryParam(PARAM_DATA_SOURCE);
       const ids = (params[PARAM_IDS] as string).split(ID_SEPERATOR);
       let foundOne = false;
       ids.forEach((id) => {
@@ -133,6 +153,15 @@ export class DiagramViewInitStateService {
               TIME_SEPERATOR +
               this.graphDatasetsSrvc.timespan.to,
           );
+      }
+      const subDataSource = this.subDataSource.activeId();
+      if (subDataSource) {
+        paramUrl =
+          paramUrl +
+          '&' +
+          PARAM_DATA_SOURCE +
+          '=' +
+          encodeURIComponent(subDataSource);
       }
     }
     return paramUrl;

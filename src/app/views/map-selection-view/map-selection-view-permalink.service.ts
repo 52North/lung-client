@@ -13,17 +13,19 @@ import {
   take,
 } from 'rxjs';
 
-import { ConfigurationService } from '../../services/configuration.service';
 import { ErrorHandlerService } from '../../services/error-handler.service';
 import { SelectedDataSourceService } from '../../services/selected-data-source.service';
+import {
+  LEGACY_SUB_DATA_SOURCE,
+  SubDataSourceService,
+} from '../../services/sub-data-source.service';
 import { MapSelectionStateService } from './map-selection-state.service';
 
 const PARAM_STATION = 'station';
 const PARAM_SEARCH = 'search';
 const PARAM_PHENOMENON = 'phenomenon';
 const PARAM_ACTIVE = 'active';
-const PARAM_SERVICE = 'service';
-const PARAM_API = 'api';
+const PARAM_DATA_SOURCE = 'ds';
 
 /** Read by `src/main.ts` before routing starts, so a share link keeps it. */
 const PARAM_LOCALE = 'locale';
@@ -33,8 +35,7 @@ const OWN_PARAMS = [
   PARAM_SEARCH,
   PARAM_PHENOMENON,
   PARAM_ACTIVE,
-  PARAM_SERVICE,
-  PARAM_API,
+  PARAM_DATA_SOURCE,
 ];
 
 /**
@@ -48,15 +49,12 @@ const OWN_PARAMS = [
 export class MapSelectionViewInitStateService {
   private state = inject(MapSelectionStateService);
   private selectedDataSource = inject(SelectedDataSourceService);
-  private configSrvc = inject(ConfigurationService);
+  private subDataSource = inject(SubDataSourceService);
   private activatedRoute = inject(ActivatedRoute);
   private errorHandler = inject(ErrorHandlerService);
   private translate = inject(TranslateService);
   private staSrvc = inject(StaInterfaceService);
 
-  // The selected service arrives asynchronously - either from the default
-  // source loaded in `SelectedDataSourceService`, or from the one named in the
-  // link. Initialized here because `toObservable` needs an injection context.
   private service$ = toObservable(this.selectedDataSource.selectedService);
 
   // Handed to `helgoland-share-button` as a value, so it has to stay a property.
@@ -86,20 +84,13 @@ export class MapSelectionViewInitStateService {
       params.set(PARAM_SEARCH, search);
     }
 
-    // Defaults stay out of the link, so the common case stays readable.
+    // The default stays out of the link, so the common case stays readable.
     if (!this.state.showActiveOnly()) {
       params.set(PARAM_ACTIVE, 'false');
     }
-
-    const service = this.selectedDataSource.selectedService();
-    const defaultService = this.configSrvc.configuration?.defaultService;
-    if (
-      service &&
-      (service.id !== defaultService?.serviceId ||
-        service.apiUrl !== defaultService?.apiUrl)
-    ) {
-      params.set(PARAM_SERVICE, service.id);
-      params.set(PARAM_API, service.apiUrl);
+    const subDataSource = this.subDataSource.activeId();
+    if (subDataSource) {
+      params.set(PARAM_DATA_SOURCE, subDataSource);
     }
 
     url.search = params.toString();
@@ -123,11 +114,11 @@ export class MapSelectionViewInitStateService {
       return undefined;
     }
 
-    const api = params.get(PARAM_API);
-    const service = params.get(PARAM_SERVICE);
-    if (api && service && !this.selectedDataSource.selectById(api, service)) {
+    const subDataSource =
+      params.get(PARAM_DATA_SOURCE) ?? LEGACY_SUB_DATA_SOURCE;
+    if (!this.subDataSource.select(subDataSource)) {
       this.errorHandler.error(
-        this.translate.instant('permalink.unknown-data-source'),
+        this.translate.instant('permalink.unknown-sub-data-source'),
       );
     }
 

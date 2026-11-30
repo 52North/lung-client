@@ -32,6 +32,10 @@ import GeoJSON from 'geojson';
 import L, { Layer } from 'leaflet';
 import { forkJoin, map, Observable } from 'rxjs';
 import {
+  andFilter,
+  SubDataSourceService,
+} from '../../../services/sub-data-source.service';
+import {
   AppConfig,
   ConfigurationService,
 } from '../../../services/configuration.service';
@@ -51,6 +55,7 @@ export class StationMapSelectorComponent
   protected statusIntervalResolver = inject(StatusIntervalResolverService);
   protected servicesConnector = inject(HelgolandServicesConnector);
   private staSrvc = inject(StaInterfaceService);
+  private subDataSource = inject(SubDataSourceService);
   private configSrvc =
     inject<ConfigurationService<AppConfig>>(ConfigurationService);
   private translate = inject(TranslateService);
@@ -270,7 +275,10 @@ export class StationMapSelectorComponent
     return {
       $top: 10000,
       $select: `id,name,location,Things`,
-      $filter: filterParams.length > 0 ? filterParams.join(' and ') : undefined,
+      $filter: andFilter(
+        this.subDataSource.filterFor('Locations'),
+        ...filterParams,
+      ),
     };
   }
 

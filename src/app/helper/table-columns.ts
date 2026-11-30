@@ -4,11 +4,11 @@ import moment from 'moment';
 export type CellValue = string | number;
 
 export interface TableRow {
-  /** matrix type of the row, decides which columns apply */
-  matrix: string;
+  /** type of the row */
+  rowType: string;
   /** raw timestamp, used for sorting */
   datum_uhrzeit: number;
-  /** values of all columns applicable to this row's matrix; missing key = not applicable */
+  /** values of all columns applicable to this row's type; missing key = not applicable */
   values: Record<string, CellValue>;
 }
 
@@ -21,20 +21,20 @@ export interface ColumnDef {
   compact?: boolean;
   /** only part of the export, not shown in the table */
   tableHidden?: boolean;
+  /** value is a URL: shown as a link in the table, kept as plain text in the export */
+  link?: boolean;
   value: (ds: SeriesGraphDataset, d: GraphDataEntry, date: Date) => CellValue;
   sortValue?: (row: TableRow) => CellValue;
   formatter?: (val: CellValue) => string;
 }
 
-/** marker for cells whose column does not apply to the row's matrix */
+/** marker for cells whose column does not apply to the row's type */
 export const NOT_APPLICABLE = '–';
 
 const additional = (ds: SeriesGraphDataset) => ds.description.additional;
 
-/**
- * All known columns. The order of this list defines the column order in the table and the export.
- */
-export const COLUMNS: ColumnDef[] = [
+/** Station columns of the surface water datasources (CHM, Biota). */
+const SURFACE_WATER_STATION_COLUMNS: ColumnDef[] = [
   {
     key: 'gew_art',
     title: 'Gewässerart',
@@ -80,6 +80,124 @@ export const COLUMNS: ColumnDef[] = [
     compact: true,
     value: (ds) => additional(ds)?.['wb_type_cd'] || '',
   },
+];
+
+/** Station columns of the Grundwasser datasource */
+const GROUNDWATER_STATION_COLUMNS: ColumnDef[] = [
+  {
+    key: 'messstelle',
+    title: 'Messstellen-Nummer',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['messstelle'] || '',
+  },
+  {
+    key: 'mst_name',
+    title: 'Messstellen-Name',
+    sort: true,
+    value: (ds) => additional(ds)?.['mst_name'] || '',
+  },
+  {
+    key: 'baujahr',
+    title: 'Baujahr',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['baujahr'] || '',
+  },
+  {
+    key: 'gel_h',
+    title: 'Geländehöhe in m',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['gel_h'] || '',
+  },
+  {
+    key: 'hy_sys_gelh',
+    title: 'Höhensystem Geländehöhe',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['hy_sys_gelh'] || '',
+  },
+  {
+    key: 'mp_h',
+    title: 'Messpunkt-Höhe in m',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['mp_h'] || '',
+  },
+  {
+    key: 'hy_sys_mp',
+    title: 'Höhensystem Messpunkt-Höhe',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['hy_sys_mp'] || '',
+  },
+  {
+    key: 'filter_von',
+    title: 'Filteroberkante in m',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['filter_von'] || '',
+  },
+  {
+    key: 'filter_bis',
+    title: 'Filterunterkante in m',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['filter_bis'] || '',
+  },
+  {
+    key: 'bid',
+    title: 'Bohrungsschlüssel',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['bid'] || '',
+  },
+  {
+    key: 'mst_art',
+    title: 'Messstellen-Art',
+    sort: true,
+    value: (ds) => additional(ds)?.['mst_art'] || '',
+  },
+  {
+    key: 'wk_gw',
+    title: 'WRRL-Wasserkörper',
+    sort: true,
+    value: (ds) => additional(ds)?.['wk_gw'] || '',
+  },
+  {
+    key: 'status',
+    title: 'Status der Messstelle',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['status'] || '',
+  },
+  {
+    key: 'latest_y',
+    title: 'letztes Jahr der Probenahme',
+    sort: true,
+    compact: true,
+    value: (ds) => additional(ds)?.['latest_y'] || '',
+  },
+  {
+    key: 'steckbrief',
+    title: 'Steckbrief',
+    sort: true,
+    compact: true,
+    link: true,
+    value: (ds) => additional(ds)?.['steckbrief'] || '',
+  },
+  {
+    key: 'svz',
+    title: 'Schichtenverzeichnis',
+    sort: true,
+    compact: true,
+    link: true,
+    value: (ds) => additional(ds)?.['svz'] || '',
+  },
+];
+
+const TIME_COLUMNS: ColumnDef[] = [
   {
     key: 'datum',
     title: 'Datum',
@@ -105,38 +223,10 @@ export const COLUMNS: ColumnDef[] = [
       }),
     sortValue: (row) => row.datum_uhrzeit,
   },
-  {
-    key: 'fisch_art',
-    title: 'Fisch Art',
-    sort: true,
-    value: (ds) => additional(ds)?.['art'] || '',
-  },
-  {
-    key: 'muschel_art',
-    title: 'Muschel Art',
-    sort: true,
-    value: (ds) => additional(ds)?.['art'] || '',
-  },
-  {
-    key: 'organ_name',
-    title: 'organischer Name',
-    sort: true,
-    value: (ds) => additional(ds)?.['organ_name'] || '',
-  },
-  {
-    key: 'anzahl_fische',
-    title: 'Anzahl Fische in Probe',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['anzahl'] ?? '',
-  },
-  {
-    key: 'anzahl_muscheln',
-    title: 'Anzahl Muscheln in Probe',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['anzahl'] ?? '',
-  },
+];
+
+/** Sample columns shared by Biota - Fische and Biota - Muschel. */
+const LAENGE_COLUMNS: ColumnDef[] = [
   {
     key: 'laenge_min',
     title: 'Länge Min in cm',
@@ -165,41 +255,28 @@ export const COLUMNS: ColumnDef[] = [
     compact: true,
     value: (_ds, d) => d.parameter?.['laenge_std'] ?? '',
   },
-  {
-    key: 'alter_mit',
-    title: 'mittleres Alter der Probe',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['alter_mit'] ?? '',
-  },
-  {
-    key: 'biota_fm',
-    title: 'Frischmasse',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['biota_fm'] ?? '',
-  },
-  {
-    key: 'fm_einheit',
-    title: 'Einheit Frischmasse',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['fm_einheit'] || '',
-  },
-  {
-    key: 'biota_tm',
-    title: 'Trockenmasse',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['biota_tm'] ?? '',
-  },
-  {
-    key: 'tm_einheit',
-    title: 'Einheit Trockenmasse',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['tm_einheit'] || '',
-  },
+];
+
+/** Sample column shared by Biota - Fische and Biota - Muschel. */
+const FM_EINHEIT_COLUMN: ColumnDef = {
+  key: 'fm_einheit',
+  title: 'Frischmasse Einheit',
+  sort: true,
+  compact: true,
+  value: (_ds, d) => d.parameter?.['fm_einheit'] || '',
+};
+
+/** Sample column shared by Biota - Fische and Biota - Muschel. */
+const TM_EINHEIT_COLUMN: ColumnDef = {
+  key: 'tm_einheit',
+  title: 'Trockenmasse Einheit',
+  sort: true,
+  compact: true,
+  value: (_ds, d) => d.parameter?.['tm_einheit'] || '',
+};
+
+/** Sample columns shared by Biota - Fische and Biota - Muschel. */
+const TM_RELATIV_COLUMNS: ColumnDef[] = [
   {
     key: 'tm_relativ',
     title: 'Trockenmasse relativ',
@@ -209,11 +286,15 @@ export const COLUMNS: ColumnDef[] = [
   },
   {
     key: 'tm_relativ_einheit',
-    title: 'Einheit Trockenmasse',
+    title: 'Trockenmasse Einheit',
     sort: true,
     compact: true,
     value: (_ds, d) => d.parameter?.['tm_relativ_einheit'] || '',
   },
+];
+
+/** Sample columns shared by Biota - Fische and Biota - Muschel. */
+const FETTGEHALT_COLUMNS: ColumnDef[] = [
   {
     key: 'fettgehalt',
     title: 'Fettgehalt',
@@ -223,43 +304,21 @@ export const COLUMNS: ColumnDef[] = [
   },
   {
     key: 'fettgehalt_einheit',
-    title: 'Einheit Fettgehalt',
+    title: 'Fettgehalt Einheit',
     sort: true,
     compact: true,
     value: (_ds, d) => d.parameter?.['fettgehalt_einheit'] || '',
   },
-  {
-    key: 'konditionsindex',
-    title: 'Konditionsindex',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['konditionsindex'] ?? '',
-  },
-  {
-    key: 'konditionsindex_einheit',
-    title: 'Einheit Konditionsindex',
-    sort: true,
-    compact: true,
-    value: (_ds, d) => d.parameter?.['konditionsindex_einheit'] || '',
-  },
-  {
-    key: 'matrix',
-    title: 'Matrix',
-    sort: true,
-    value: (ds) => additional(ds)?.['matrix'] || '',
-  },
-  {
-    key: 'methode',
-    title: 'Methode',
-    sort: true,
-    value: (_ds, d) => d.parameter?.['methode'] || '',
-  },
-  {
-    key: 'param_kurz',
-    title: 'Parameter-Kurz',
-    sort: true,
-    value: (ds) => ds.description.phenomenonLabel || '',
-  },
+];
+
+const MATRIX_COLUMN: ColumnDef = {
+  key: 'matrix',
+  title: 'Matrix',
+  sort: true,
+  value: (ds) => additional(ds)?.['matrix'] || '',
+};
+
+const MEASUREMENT_COLUMNS: ColumnDef[] = [
   {
     key: 'parameter',
     title: 'Parameter',
@@ -270,7 +329,7 @@ export const COLUMNS: ColumnDef[] = [
     key: 'param_gruppen',
     title: 'Parameter-Gruppe',
     sort: true,
-    compact:true,
+    compact: true,
     value: (ds) => (additional(ds)?.['phenomenon_group'] || []).join('; '),
   },
   {
@@ -294,6 +353,32 @@ export const COLUMNS: ColumnDef[] = [
     compact: true,
     value: (ds) => ds.description.uom,
   },
+];
+
+const TIMESTAMP_COLUMN: ColumnDef = {
+  key: 'zeitstempel',
+  title: 'Zeitstempel',
+  tableHidden: true,
+  value: (_ds, d) => moment(d.timestamp).format(),
+};
+
+const CHM_COLUMNS: ColumnDef[] = [
+  ...SURFACE_WATER_STATION_COLUMNS,
+  ...TIME_COLUMNS,
+  MATRIX_COLUMN,
+  {
+    key: 'methode',
+    title: 'Methode',
+    sort: true,
+    value: (_ds, d) => d.parameter?.['methode'] || '',
+  },
+  {
+    key: 'param_kurz',
+    title: 'Parameter-Kurz',
+    sort: true,
+    value: (ds) => ds.description.phenomenonLabel || '',
+  },
+  ...MEASUREMENT_COLUMNS,
   {
     key: 'tiefe',
     title: 'Tiefe',
@@ -309,12 +394,6 @@ export const COLUMNS: ColumnDef[] = [
     value: (_ds, d) => d.parameter?.['tiefenstufe'] || '',
   },
   {
-    key: 'zeitstempel',
-    title: 'Zeitstempel',
-    tableHidden: true,
-    value: (_ds, d) => moment(d.timestamp).format(),
-  },
-  {
     key: 'tiefe_misch_von_m',
     title: 'Mischtiefe von',
     sort: true,
@@ -328,134 +407,182 @@ export const COLUMNS: ColumnDef[] = [
     compact: true,
     value: (_ds, d) => d.parameter?.['tiefe_misch_bis_m'] || '',
   },
+  TIMESTAMP_COLUMN,
 ];
 
-const COLUMNS_BY_KEY = new Map(COLUMNS.map((c) => [c.key, c]));
-
-const CHM_FGKGSG_KEYS: string[] = [
-  'gew_art',
-  'bundesland',
-  'mst_nr',
-  'ort',
-  'gewässername',
-  'wb_cd',
-  'wb_type_cd',
-  'datum',
-  'uhrzeit',
-  'matrix',
-  'methode',
-  'param_kurz',
-  'parameter',
-  'param_gruppen',
-  'vorzeichen',
-  'wert',
-  'einheit',
-  'tiefe',
-  'tiefenstufe',
-  'tiefe_misch_von_m',
-  'tiefe_misch_bis_m',
-  'zeitstempel',
+const BIOTA_FISH_COLUMNS: ColumnDef[] = [
+  ...SURFACE_WATER_STATION_COLUMNS,
+  ...TIME_COLUMNS,
+  {
+    key: 'fisch_art',
+    title: 'Fisch Art',
+    sort: true,
+    value: (ds) => additional(ds)?.['art'] || '',
+  },
+  {
+    key: 'organ_name',
+    title: 'organischer Name',
+    sort: true,
+    value: (ds) => additional(ds)?.['organ_name'] || '',
+  },
+  {
+    key: 'anzahl_fische',
+    title: 'Anzahl Fische in Probe',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['anzahl'] ?? '',
+  },
+  {
+    key: 'alter_mit',
+    title: 'mittleres Alter der Probe',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['alter_mit'] ?? '',
+  },
+  ...LAENGE_COLUMNS,
+  {
+    key: 'korpulenzfaktor',
+    title: 'Korpulenzfaktor',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['korpulenzfaktor'] ?? '',
+  },
+  {
+    key: 'fm',
+    title: 'Frischmasse',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['fm'] ?? '',
+  },
+  FM_EINHEIT_COLUMN,
+  {
+    key: 'tm',
+    title: 'Trockenmasse',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['tm'] ?? '',
+  },
+  TM_EINHEIT_COLUMN,
+  ...TM_RELATIV_COLUMNS,
+  ...FETTGEHALT_COLUMNS,
+  MATRIX_COLUMN,
+  ...MEASUREMENT_COLUMNS,
+  TIMESTAMP_COLUMN,
 ];
 
-const BIOTA_FISH_KEYS: string[] = [
-  'gew_art',
-  'bundesland',
-  'mst_nr',
-  'ort',
-  'gewässername',
-  'wb_cd',
-  'wb_type_cd',
-  'datum',
-  'uhrzeit',
-  'fisch_art', // art
-  'organ_name',
-  'anzahl_fische', // anzahl
-  'alter_mit',
-  'tm_relativ',
-  'tm_relativ_einheit',
-  'fettgehalt',
-  'fettgehalt_einheit',
-  'matrix',
-  'parameter',
-  'param_gruppen', // par_gruppe
-  'vorzeichen',
-  'wert', // wert
-  'einheit',
-  'zeitstempel',
+const BIOTA_MUSCHEL_COLUMNS: ColumnDef[] = [
+  ...SURFACE_WATER_STATION_COLUMNS,
+  ...TIME_COLUMNS,
+  {
+    key: 'muschel_art',
+    title: 'Muschel Art',
+    sort: true,
+    value: (ds) => additional(ds)?.['art'] || '',
+  },
+  {
+    key: 'anzahl_muscheln',
+    title: 'Anzahl Muscheln in Probe',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['anzahl'] ?? '',
+  },
+  ...LAENGE_COLUMNS,
+  ...FETTGEHALT_COLUMNS,
+  {
+    key: 'konditionsindex',
+    title: 'Konditionsindex',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['konditionsindex'] ?? '',
+  },
+  {
+    key: 'konditionsindex_einheit',
+    title: 'Einheit Konditionsindex',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['konditionsindex_einheit'] || '',
+  },
+  {
+    key: 'biota_fm',
+    title: 'Frischmasse',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['biota_fm'] ?? '',
+  },
+  FM_EINHEIT_COLUMN,
+  {
+    key: 'biota_tm',
+    title: 'Trockenmasse',
+    sort: true,
+    compact: true,
+    value: (_ds, d) => d.parameter?.['biota_tm'] ?? '',
+  },
+  TM_EINHEIT_COLUMN,
+  ...TM_RELATIV_COLUMNS,
+  MATRIX_COLUMN,
+  ...MEASUREMENT_COLUMNS,
+  TIMESTAMP_COLUMN,
 ];
 
-const BIOTA_MUSCHEL_KEYS: string[] = [
-  'gew_art',
-  'bundesland',
-  'mst_nr',
-  'ort',
-  'gewässername',
-  'wb_cd',
-  'wb_type_cd',
-  'datum',
-  'uhrzeit',
-  'muschel_art', // art
-  'anzahl_muscheln', // anzahl
-  'laenge_min',
-  'laenge_max',
-  'laenge_mit',
-  'laenge_std',
-  'fettgehalt',
-  'fettgehalt_einheit',
-  'konditionsindex',
-  'konditionsindex_einheit',
-  'biota_fm',
-  'fm_einheit',
-  'biota_tm',
-  'tm_einheit',
-  'tm_relativ', // biota_tm_relativ
-  'tm_relativ_einheit',
-  'matrix',
-  'parameter',
-  'param_gruppen',
-  'vorzeichen',
-  'wert',
-  'einheit',
-  'zeitstempel',
+const GROUNDWATER_COLUMNS: ColumnDef[] = [
+  ...GROUNDWATER_STATION_COLUMNS,
+  ...TIME_COLUMNS,
+  ...MEASUREMENT_COLUMNS,
+  TIMESTAMP_COLUMN,
 ];
 
 /**
- * Hardcoded colums
+ * Columns per row type, in display and export order.
  */
-export const MATRIX_COLUMNS: Record<string, string[]> = {
-  Wasserphase: CHM_FGKGSG_KEYS,
-  'Feststoffphase, Sedimente': CHM_FGKGSG_KEYS,
-  'Feststoffphase, Schwebstoffe': CHM_FGKGSG_KEYS,
-  'Biota - Fische': BIOTA_FISH_KEYS,
-  'Biota - Muschel': BIOTA_MUSCHEL_KEYS,
+export const ROW_TYPE_COLUMNS: Record<string, ColumnDef[]> = {
+  Wasserphase: CHM_COLUMNS,
+  'Feststoffphase, Sedimente': CHM_COLUMNS,
+  'Feststoffphase, Schwebstoffe': CHM_COLUMNS,
+  'Biota - Fische': BIOTA_FISH_COLUMNS,
+  'Biota - Muschel': BIOTA_MUSCHEL_COLUMNS,
+  Grundwasser: GROUNDWATER_COLUMNS,
 };
 
-/** fallback for matrix types not listed in MATRIX_COLUMNS */
-export const DEFAULT_COLUMN_KEYS = CHM_FGKGSG_KEYS;
+/** fallback for row types not listed in ROW_TYPE_COLUMNS */
+export const DEFAULT_COLUMNS = CHM_COLUMNS;
 
-export function columnKeysForMatrix(matrix: string): string[] {
-  return MATRIX_COLUMNS[matrix?.trim()] ?? DEFAULT_COLUMN_KEYS;
+/**
+ * Row type of a dataset: its matrix, or `Grundwasser` for the `gw-chm`
+ * datasource, whose datasets carry no matrix.
+ */
+export function rowTypeFor(
+  additional: Record<string, any> | undefined,
+): string {
+  return additional?.['datasource'] === 'gw-chm'
+    ? 'Grundwasser'
+    : additional?.['matrix'] || '';
 }
 
-export function columnDefsForMatrix(matrix: string): ColumnDef[] {
-  return columnKeysForMatrix(matrix)
-    .map((key) => COLUMNS_BY_KEY.get(key))
-    .filter((c): c is ColumnDef => c !== undefined);
+export function columnDefsForRowType(rowType: string): ColumnDef[] {
+  return ROW_TYPE_COLUMNS[rowType?.trim()] ?? DEFAULT_COLUMNS;
 }
 
 /**
- * Union of the columns applicable to the given rows, in the order of COLUMNS.
+ * Union of the columns applicable to the given rows. Columns keep the order
+ * of the first row type they appear in; columns added by further row types
+ * are appended.
  */
 export function columnsForRows(
   rows: TableRow[],
   opts: { includeHidden?: boolean } = {},
 ): ColumnDef[] {
-  const keys = new Set<string>(rows.length === 0 ? DEFAULT_COLUMN_KEYS : []);
-  new Set(rows.map((r) => r.matrix)).forEach((matrix) =>
-    columnKeysForMatrix(matrix).forEach((k) => keys.add(k)),
-  );
-  return COLUMNS.filter(
-    (c) => keys.has(c.key) && (opts.includeHidden || !c.tableHidden),
+  const columnSets =
+    rows.length === 0
+      ? [DEFAULT_COLUMNS]
+      : [...new Set(rows.map((r) => r.rowType))].map(columnDefsForRowType);
+  const columns = new Map<string, ColumnDef>();
+  columnSets.flat().forEach((c) => {
+    if (!columns.has(c.key)) {
+      columns.set(c.key, c);
+    }
+  });
+  return [...columns.values()].filter(
+    (c) => opts.includeHidden || !c.tableHidden,
   );
 }
 
