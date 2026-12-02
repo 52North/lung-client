@@ -168,7 +168,7 @@ const SURFACE_WATER_COLUMNS: ColumnDef[] = [
   {
     key: 'matrix',
     title: 'Matrix',
-    order: 65,
+    order: 29,
     sort: true,
     value: (ds) => additional(ds)?.['matrix'] || '',
   },
