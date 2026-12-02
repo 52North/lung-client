@@ -43,6 +43,7 @@ interface MapSelectionAppConfig extends AppConfig {
   templateUrl: './map-selection.component.html',
   styleUrls: ['./map-selection.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  host: { '(document:keydown.escape)': 'onEscape($event)' },
   imports: [
     StationMapSelectorComponent,
     MatButtonModule,
@@ -93,6 +94,13 @@ export class MapSelectionComponent implements OnInit {
       ),
     );
     this.cdr.markForCheck();
+  }
+
+  protected onEscape(event: Event) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    this.appRouter.back();
   }
 
   onStationSelected(station: HelgolandPlatform) {
