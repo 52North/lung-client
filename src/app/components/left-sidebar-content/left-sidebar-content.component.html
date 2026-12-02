@@ -30,6 +30,10 @@
       </div>
       <hr class="divider" />
       <div class="menu-group">
+        <h2 class="data-source-title">
+          <mat-icon class="menu-icon">add_chart</mat-icon>
+          {{ "sidebar.add-timeseries.title" | translate }}
+        </h2>
         <button mat-button class="menu-item" (click)="openMapSelection()">
           <mat-icon class="menu-icon">map</mat-icon>
           {{ "diagram-view.add-timeseries.map" | translate }}
@@ -38,6 +42,34 @@
           <mat-icon class="menu-icon">list</mat-icon>
           {{ "diagram-view.add-timeseries.list" | translate }}
         </button>
+      </div>
+      <hr class="divider" />
+      <div class="menu-group">
+        <h2 id="view-title" class="data-source-title">
+          <mat-icon class="menu-icon">visibility</mat-icon>
+          {{ "sidebar.view.title" | translate }}
+        </h2>
+        <mat-selection-list
+          class="data-source-list"
+          [multiple]="false"
+          aria-labelledby="view-title"
+          (selectionChange)="onViewChange($event)"
+        >
+          <mat-list-option
+            class="data-source-option"
+            value="diagram"
+            [selected]="!appRouter.isTableView()"
+          >
+            {{ "diagram-view.chart-button.tooltip" | translate }}
+          </mat-list-option>
+          <mat-list-option
+            class="data-source-option"
+            value="table"
+            [selected]="appRouter.isTableView()"
+          >
+            {{ "diagram-view.table-button.tooltip" | translate }}
+          </mat-list-option>
+        </mat-selection-list>
       </div>
       <hr class="divider" />
     </div>

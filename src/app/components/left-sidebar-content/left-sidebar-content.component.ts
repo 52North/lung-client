@@ -89,6 +89,14 @@ export class LeftSidebarContentComponent {
     this.appRouter.toListSelection();
   }
 
+  protected onViewChange(event: MatSelectionListChange) {
+    if (event.options[0].value === 'table') {
+      this.appRouter.toTable();
+    } else {
+      this.appRouter.toDiagram();
+    }
+  }
+
   /**
    * Loaded series stem from the previous datasource, so switching removes them -
    * after asking, as they cannot be brought back.
