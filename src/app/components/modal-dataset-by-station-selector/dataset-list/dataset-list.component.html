@@ -53,7 +53,9 @@
           ></n52-label-mapper>
         </div>
       }
-      @if ((ds.additional.organ_name || ds.additional.art) && ds.additional.uom) {
+      @if (
+        (ds.additional.organ_name || ds.additional.art) && ds.additional.uom
+      ) {
         <div matListItemLine>
           {{ "map-selection-view.unit" | translate }}:
           {{ ds.additional.uom }}

@@ -18,7 +18,12 @@ const PARAM_DATA_SOURCE = 'ds';
 /** Read by `src/main.ts` before routing starts, so a share link keeps it. */
 const PARAM_LOCALE = 'locale';
 
-const OWN_PARAMS = [...PARAM_CATS, PARAM_SEARCH, PARAM_ACTIVE, PARAM_DATA_SOURCE];
+const OWN_PARAMS = [
+  ...PARAM_CATS,
+  PARAM_SEARCH,
+  PARAM_ACTIVE,
+  PARAM_DATA_SOURCE,
+];
 
 /**
  * Turns the list selection - categories, search string, the active toggle and

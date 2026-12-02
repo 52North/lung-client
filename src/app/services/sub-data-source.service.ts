@@ -7,10 +7,7 @@ import {
 
 /** The entity sets a list request can target. Sensors are never filtered. */
 export type SubDataSourceEntity =
-  | 'Things'
-  | 'Locations'
-  | 'Datastreams'
-  | 'ObservedProperties';
+  'Things' | 'Locations' | 'Datastreams' | 'ObservedProperties';
 
 /**
  * The sub data source of a permalink without a `ds` parameter. Links from

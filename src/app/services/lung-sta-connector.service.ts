@@ -46,11 +46,11 @@ interface StaRefValue {
 @Injectable()
 export class LungStaApiConnector extends StaApiV1Connector {
   override name = 'LungStaApiConnector';
-    // LUNG FROST serves to "distinct" datasources inside a single STA Instance.
-    // To handle this we add "default filters" to each requests here.
-    // Exceptions:
-    // - queries by id (getDataset, getPlatform, ...) need no filter
-    // - sensors (there is only a single dummy sensor for everything)
+  // LUNG FROST serves to "distinct" datasources inside a single STA Instance.
+  // To handle this we add "default filters" to each requests here.
+  // Exceptions:
+  // - queries by id (getDataset, getPlatform, ...) need no filter
+  // - sensors (there is only a single dummy sensor for everything)
 
   private subDataSource = inject(SubDataSourceService);
 
@@ -81,19 +81,13 @@ export class LungStaApiConnector extends StaApiV1Connector {
   protected override createFeaturesFilter(
     params: HelgolandParameterFilter,
   ): StaFilter<LocationSelectParams, LocationExpandParams> {
-    return this.withDataSource(
-      super.createFeaturesFilter(params),
-      'Locations',
-    );
+    return this.withDataSource(super.createFeaturesFilter(params), 'Locations');
   }
 
   protected override createStationFilter(
     filter: HelgolandParameterFilter,
   ): StaFilter<LocationSelectParams, LocationExpandParams> {
-    return this.withDataSource(
-      super.createStationFilter(filter),
-      'Locations',
-    );
+    return this.withDataSource(super.createStationFilter(filter), 'Locations');
   }
 
   protected override createDatastreamFilter(
@@ -111,10 +105,7 @@ export class LungStaApiConnector extends StaApiV1Connector {
   ): StaFilter<S, E> {
     return {
       ...filter,
-      $filter: andFilter(
-        filter.$filter,
-        this.subDataSource.filterFor(entity),
-      ),
+      $filter: andFilter(filter.$filter, this.subDataSource.filterFor(entity)),
     };
   }
 
@@ -136,8 +127,7 @@ export class LungStaApiConnector extends StaApiV1Connector {
       DatastreamSelectParams,
       DatastreamExpandParams
     > = {
-      $expand:
-        'Observations($orderby=phenomenonTime desc;$top=1)',
+      $expand: 'Observations($orderby=phenomenonTime desc;$top=1)',
       $select: { Observations: true, id: true },
     };
     const firstRequest = this.sta.getDatastream(
