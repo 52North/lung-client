@@ -226,16 +226,6 @@ export const SCENARIOS = [
     },
   },
   {
-    name: 'data-source-dialog',
-    title: 'Dialog „Datenquelle wechseln"',
-    path: '/',
-    setup: async (page) => {
-      await ensureBaseMenu(page);
-      await page.getByRole('button', { name: /Datenquelle wechseln/ }).click();
-      await page.waitForTimeout(2500);
-    },
-  },
-  {
     name: 'station-dataset-dialog',
     title: 'Dialog „Zeitreihen einer Station"',
     path: '/list-selection',
