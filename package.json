@@ -80,13 +80,13 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@angular-eslint/builder": "^22.8.0",
+    "@angular-eslint/builder": "21.4.0",
     "@angular-eslint/eslint-plugin": "21.4.0",
     "@angular-eslint/eslint-plugin-template": "21.4.0",
-    "@angular-eslint/schematics": "^22.8.0",
+    "@angular-eslint/schematics": "21.4.0",
     "@angular-eslint/template-parser": "21.4.0",
     "@angular/build": "^21.2.24",
-    "@angular/cli": "^22.3.0",
+    "@angular/cli": "^21.2.24",
     "@angular/compiler-cli": "^21.2.25",
     "@axe-core/playwright": "^4.11.0",
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
