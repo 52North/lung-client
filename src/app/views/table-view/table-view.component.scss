@@ -6,13 +6,6 @@ helgoland-table-view {
     overflow: hidden;
     min-height: 0;
 
-    .no-timeseries {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100%;
-    }
-
     .table-content {
       flex: 1;
       overflow: auto;

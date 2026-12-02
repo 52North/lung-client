@@ -7,6 +7,7 @@ import {
 import { TranslateModule } from '@ngx-translate/core';
 
 import { DataTableComponent } from '../../components/data-table/data-table.component';
+import { NoTimeseriesComponent } from '../../components/no-timeseries/no-timeseries.component';
 import { GeneralTimeSelectionComponent } from '../../components/time/general-time-selection/general-time-selection.component';
 import { DatasetsService } from '../../services/graph-datasets.service';
 import {
@@ -24,6 +25,7 @@ import {
     DataTableComponent,
     HelgolandD3Module,
     GeneralTimeSelectionComponent,
+    NoTimeseriesComponent,
     TranslateModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

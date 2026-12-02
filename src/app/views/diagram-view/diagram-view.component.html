@@ -1,19 +1,7 @@
 <div class="view-wrapper">
   <h1 class="visually-hidden">{{ "view.diagram.title" | translate }}</h1>
   @if (graphDatasetsSrvc.datasets().length === 0) {
-    <div class="no-timeseries">
-      {{ "diagram-view.no-timeseries.hint" | translate }}
-      <div>
-        <button mat-button (click)="openMapSelection()">
-          {{ "diagram-view.add-timeseries.map" | translate }}
-        </button>
-      </div>
-      <div>
-        <button mat-button (click)="openListSelection()">
-          {{ "diagram-view.add-timeseries.list" | translate }}
-        </button>
-      </div>
-    </div>
+    <helgoland-no-timeseries />
   } @else {
     <div class="content">
       <div class="diagram">

@@ -1,9 +1,7 @@
 <div class="table-view-container">
   <h1 class="visually-hidden">{{ "view.table.title" | translate }}</h1>
   @if (graphDatasetsSrvc.datasets().length === 0) {
-    <div class="no-timeseries">
-      {{ "diagram-view.no-timeseries.hint" | translate }}
-    </div>
+    <helgoland-no-timeseries />
   } @else {
     <div class="table-content">
       @if (graphDatasetsSrvc.hasNoDataInTimespan(false)) {

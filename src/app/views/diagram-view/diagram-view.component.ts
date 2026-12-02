@@ -34,8 +34,8 @@ import {
   DiagramConfig,
   ModalDiagramSettingsComponent,
 } from '../../components/modal-diagram-settings/modal-diagram-settings.component';
+import { NoTimeseriesComponent } from '../../components/no-timeseries/no-timeseries.component';
 import { GeneralTimeSelectionComponent } from '../../components/time/general-time-selection/general-time-selection.component';
-import { AppRouterService } from './../../services/app-router.service';
 import {
   DatasetsService,
   LIMIT_VISIBLE_DATASETS,
@@ -58,13 +58,13 @@ import {
     MatSidenavModule,
     MatToolbarModule,
     MatTooltipModule,
+    NoTimeseriesComponent,
     TranslateModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DiagramViewComponent implements OnInit {
   private dialog = inject(MatDialog);
-  protected appRouter = inject(AppRouterService);
   protected graphDatasetsSrvc = inject(DatasetsService);
   private breakpointObserver = inject(BreakpointObserver);
   private ref = inject(ChangeDetectorRef);
@@ -165,13 +165,5 @@ export class DiagramViewComponent implements OnInit {
     this.dialog.open(ModalDiagramSettingsComponent, {
       data: this.diagramConfig,
     });
-  }
-
-  openMapSelection() {
-    this.appRouter.toMapSelection();
-  }
-
-  openListSelection() {
-    this.appRouter.toListSelection();
   }
 }
